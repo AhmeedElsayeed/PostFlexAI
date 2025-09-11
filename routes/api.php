@@ -31,7 +31,6 @@ use App\Http\Controllers\ImageToVideoController;
 use App\Http\Controllers\AIMonthlyPlanController;
 use App\Http\Controllers\SmartReplyController;
 use App\Http\Controllers\PerformanceAlertController;
-use App\Http\Controllers\PredictiveAnalyticsController;
 use App\Http\Controllers\SEOToolsController;
 use App\Http\Controllers\MarketingGoalController;
 use App\Http\Controllers\CalendarEventController;
@@ -347,12 +346,6 @@ Route::prefix('performance-alerts')->middleware(['auth:sanctum'])->group(functio
     Route::post('/reschedule/{postId}', [PerformanceAlertController::class, 'reschedulePost']);
     Route::get('/settings', [PerformanceAlertController::class, 'getAlertSettings']);
     Route::put('/settings', [PerformanceAlertController::class, 'updateAlertSettings']);
-});
-
-// Predictive Analytics Routes
-Route::prefix('predictive')->middleware(['auth:sanctum'])->group(function () {
-    Route::get('best-time-to-post/{socialAccount}', [PredictiveAnalyticsController::class, 'getBestTimeToPost'])
-        ->name('predictive.best-time-to-post');
 });
 
 // SEO Tools Routes

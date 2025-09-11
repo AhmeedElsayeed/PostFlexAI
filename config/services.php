@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'shopify' => [
+        'client_id' => env('SHOPIFY_API_KEY'),
+        'client_secret' => env('SHOPIFY_API_SECRET'),
+        'redirect' => env('SHOPIFY_REDIRECT_URI'),
+    ],
+
 ];
