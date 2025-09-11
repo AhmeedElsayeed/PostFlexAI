@@ -46,6 +46,7 @@ use App\Http\Controllers\MessageReminderController;
 use App\Http\Controllers\SmartReplyTemplateController;
 use App\Http\Controllers\SmartReplyPerformanceController;
 use App\Http\Controllers\CustomSentimentWordController;
+use App\Http\Controllers\Api\ShopifyController as ApiShopifyController;
 
 Route::prefix('auth')->group(function () {
     Route::middleware(['rate.limit:5,1'])->group(function () {
@@ -483,4 +484,10 @@ Route::prefix('custom-sentiment-words')->group(function () {
     Route::put('/{word}', [CustomSentimentWordController::class, 'update']);
     Route::delete('/{word}', [CustomSentimentWordController::class, 'destroy']);
     Route::post('/{word}/toggle-status', [CustomSentimentWordController::class, 'toggleStatus']);
-}); 
+});
+
+// Shopify API Routes
+Route::middleware('auth:sanctum')->prefix('shopify')->name('shopify.api.')->group(function () {
+    Route::get('/integrations', [ApiShopifyController::class, 'getIntegrations'])->name('integrations.index');
+    Route::get('/integrations/{integration}/products', [ApiShopifyController::class, 'getProducts'])->name('integrations.products');
+});

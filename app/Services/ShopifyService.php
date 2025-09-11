@@ -2,7 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\ShopifyIntegration;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class ShopifyService
@@ -64,7 +67,47 @@ class ShopifyService
         }
 
         // You should log the error here in a real application
-        // Log::error('Shopify token exchange failed: ' . $response->body());
+        Log::error('Shopify token exchange failed: ' . $response->body(), ['store_url' => $storeUrl]);
+        return null;
+    }
+
+    /**
+     * Get a list of products from the Shopify store.
+     *
+     * @param ShopifyIntegration $integration
+     * @param int $limit
+     * @return Collection|null
+     */
+    public function getProducts(ShopifyIntegration $integration, int $limit = 50): ?Collection
+    {
+        $apiUrl = "https://{$integration->store_url}/admin/api/2024-04/products.json";
+
+        $response = Http::withHeaders([
+            'X-Shopify-Access-Token' => $integration->access_token,
+        ])->get($apiUrl, [
+            'limit' => $limit,
+            'fields' => 'id,title,body_html,handle,image', // Fetch only the fields we need
+        ]);
+
+        if ($response->successful()) {
+            // Map the response to a simpler collection for our app to use
+            return collect($response->json('products'))->map(function ($product) use ($integration) {
+                return [
+                    'id' => $product['id'],
+                    'title' => $product['title'],
+                    'description' => strip_tags($product['body_html']),
+                    'image_url' => $product['image']['src'] ?? null,
+                    'url' => "https://{$integration->store_url}/products/{$product['handle']}",
+                ];
+            });
+        }
+
+        Log::error('Failed to fetch Shopify products.', [
+            'store_url' => $integration->store_url,
+            'response_status' => $response->status(),
+            'response_body' => $response->body(),
+        ]);
+
         return null;
     }
 
